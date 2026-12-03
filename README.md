@@ -84,3 +84,15 @@ node -e "Promise.all([import('./domino/alea.js'),import('./domino/puzzle.js'),im
 
 Résultat attendu :
 BFS coût 94 développés 81 actions 6
+
+
+
+- On compare les recherches BFS et DFS afin de vérifier qu'elles trouvent une solution de même coût et comparer le nombre d'états développés.
+
+```bash
+node -e "Promise.all([import('./domino/alea.js'),import('./domino/puzzle.js'),import('./domino/recherche.js')]).then(([{Alea},p,r])=>{const pb=new p.ProblemeChaine(p.genererMainSolvable(6,new Alea(1)));for(const f of [r.bfs,r.dfs]){const x=f(pb);console.log(x.nom,'coût',x.cout,'développés',x.developpes)}})"
+```
+
+Résultat attendu :
+BFS coût 94 développés 81
+DFS coût 94 développés 6
