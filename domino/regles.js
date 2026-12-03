@@ -156,3 +156,24 @@ export function jouer(etat, action) {
         ouverture: etat.ouverture,
     };
 }
+
+export const estFinal = (etat) => !etat.mains[0].length || !etat.mains[1].length || etat.passes >= 2;
+
+/** 0 ou 1, ou -1 pour une égalité (partie bloquée : le moins de points gagne). */
+export function gagnant(etat) {
+    if (!etat.mains[0].length) return 0;
+    if (!etat.mains[1].length) return 1;
+    const a = sommePoints(etat.mains[0]);
+    const b = sommePoints(etat.mains[1]);
+    return a < b ? 0 : a > b ? 1 : -1;
+}
+
+/** [gagnant, points gagnés]. Main vidée : total de l'adversaire ; blocage : l'écart. */
+export function pointsManche(etat) {
+    const g = gagnant(etat);
+    if (g === -1) return [-1, 0];
+    const a = sommePoints(etat.mains[0]);
+    const b = sommePoints(etat.mains[1]);
+    if (etat.mains[g].length) return [g, Math.abs(a - b)];
+    return [g, g === 0 ? b : a];
+}

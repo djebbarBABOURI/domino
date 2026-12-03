@@ -30,3 +30,12 @@ Résultat attendu :
 
  Resultat attendu :
 [ 6, 6 ] [[6,6]] joueur 0
+
+- On teste le déroulement complet d'une manche jusqu'à sa fin, puis la détermination du gagnant et le calcul des points.
+
+```bash
+node -e "Promise.all([import('./domino/alea.js'),import('./domino/regles.js')]).then(([{Alea},r])=>{const rng=new Alea(2);let e=r.nouvellePartie(rng);while(r.estFinal(e)===false)e=r.jouer(e,rng.choice(r.actions(e)));console.log('gagnant',r.gagnant(e),'[gagnant, points]',r.pointsManche(e))})"
+```
+
+Résultat attendu :
+gagnant 1 [gagnant, points] [ 1, 23 ]
