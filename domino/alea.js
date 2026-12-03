@@ -89,4 +89,30 @@ export class Alea {
     return (a * 67108864 + b) / 9007199254740992;
   }
 
+
+    /** Entier dans [0, n) */
+  randrange(n) {
+    if (n <= 0) throw new RangeError("randrange attend n > 0");
+    const k = 32 - Math.clz32(n);
+    let r;
+    do {
+      r = this._uint32() >>> (32 - k);
+    } while (r >= n);
+    return r;
+  }
+
+  choice(seq) {
+    if (!seq.length) throw new RangeError("choice sur une séquence vide");
+    return seq[this.randrange(seq.length)];
+  }
+
+  /** Mélange en place */
+  shuffle(x) {
+    for (let i = x.length - 1; i > 0; i--) {
+      const j = this.randrange(i + 1);
+      [x[i], x[j]] = [x[j], x[i]];
+    }
+    return x;
+  }
 }
+
