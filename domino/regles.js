@@ -95,3 +95,22 @@ export function nouvellePartie(rng) {
         ouverture: t, // tuile qui doit ouvrir la manche
     };
 }
+
+
+/** Poses possibles du joueur courant : liste de ["J", tuile, côté]. */
+export function coups(etat) {
+    const main = etat.mains[etat.joueur];
+    if (etat.bouts === null && main.some((t) => egales(t, etat.ouverture))) {
+        return [["J", etat.ouverture, null]];
+    }
+    const res = [];
+    for (const t of main) for (const c of cotes(t, etat.bouts)) res.push(["J", t, c]);
+    return res;
+}
+
+/** Coups ; sinon piocher (la 1re tuile, pour la recherche) ; sinon passer. */
+export function actions(etat) {
+    const c = coups(etat);
+    if (c.length) return c;
+    return etat.stock.length ? [["P", 0]] : [["X"]];
+}
