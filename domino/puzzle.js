@@ -48,3 +48,24 @@ export class ProblemeChaine {
         }
     }
 }
+
+/** Main de n tuiles qui peut forcément former une chaîne (on construit la chaîne). */
+export function genererMainSolvable(n, rng) {
+    for (; ;) {
+        let bout = rng.randrange(7);
+        const dispo = TOUTES.slice();
+        const chaine = [];
+        while (chaine.length < n) {
+            const candidates = dispo.filter((t) => t[0] === bout || t[1] === bout);
+            if (!candidates.length) break;
+            const t = rng.choice(candidates);
+            dispo.splice(dispo.indexOf(t), 1);
+            chaine.push(t);
+            bout = autreCote(t, bout);
+        }
+        if (chaine.length === n) {
+            rng.shuffle(chaine);
+            return chaine;
+        }
+    }
+}

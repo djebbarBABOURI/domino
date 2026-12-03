@@ -39,3 +39,26 @@ node -e "Promise.all([import('./domino/alea.js'),import('./domino/regles.js')]).
 
 Résultat attendu :
 gagnant 1 [gagnant, points] [ 1, 23 ]
+
+
+
+- On teste la génération d'une main de 6 tuiles réalisable et on vérifie que l'état initial possède bien 6 successeurs possibles. 
+
+```bash
+node -e "Promise.all([import('./domino/alea.js'),import('./domino/puzzle.js')]).then(([{Alea},p])=>{const main=p.genererMainSolvable(6,new Alea(1));console.log(JSON.stringify(main));const pb=new p.ProblemeChaine(main);console.log('successeurs de l etat initial :',[...pb.successeurs(pb.etatInitial())].length)})"
+```
+
+Résultat attendu :
+[[0,2],[1,5],[1,4],[0,4],[4,5],[1,2]]
+successeurs de l etat initial : 6
+
+
+
+-On teste le calcul de l'heuristique relaxée sur l'état initial du puzzle et on vérifie qu'elle renvoie bien 50.
+
+```bash
+node -e "Promise.all([import('./domino/alea.js'),import('./domino/puzzle.js'),import('./domino/heuristiques.js')]).then(([{Alea},p,h])=>{const pb=new p.ProblemeChaine(p.genererMainSolvable(6,new Alea(1)));console.log('h_relaxe(initial) =',h.hRelaxe(pb.etatInitial()))})"
+```
+
+Résultat attendu :
+h_relaxe(initial) = 50
