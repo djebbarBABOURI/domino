@@ -62,3 +62,15 @@ node -e "Promise.all([import('./domino/alea.js'),import('./domino/puzzle.js'),im
 
 Résultat attendu :
 h_relaxe(initial) = 50
+
+
+- On teste l'accessibilité des tuiles depuis les extrémités du plateau et on vérifie qu'une tuile impossible à raccorder renvoie une heuristique infinie.
+
+```bash
+node -e "import('./domino/heuristiques.js').then(h=>{console.log(h.accessible({restantes:[[1,2],[2,3]],bouts:[3,3]}),h.accessible({restantes:[[4,5]],bouts:[3,3]}),h.hFaisable({restantes:[[4,5]],bouts:[3,3]}))})"
+```
+
+Résultat attendu :
+true false Infinity
+
+true false Infinity : la tuile 4-5 ne peut jamais s'accrocher à un bout 3.
