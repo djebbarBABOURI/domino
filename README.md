@@ -96,3 +96,20 @@ node -e "Promise.all([import('./domino/alea.js'),import('./domino/puzzle.js'),im
 Résultat attendu :
 BFS coût 94 développés 81
 DFS coût 94 développés 6
+
+
+
+- On compare les cinq algorithmes de recherche (BFS, DFS, UCS, gloutonne et A\*) pour évaluer leurs coûts et leurs performances, notamment l'efficacité de A\* par rapport à UCS.
+
+```bash
+node -e "Promise.all([import('./domino/alea.js'),import('./domino/puzzle.js'),import('./domino/recherche.js')]).then(([{Alea},p,r])=>{const pb=new p.ProblemeChaine(p.genererMainSolvable(8,new Alea(1)));for(const f of [r.bfs,r.dfs,r.ucs,r.gloutonne,r.astar]){const x=f(pb);console.log(x.nom.padEnd(9),'coût',String(x.cout).padStart(4),'développés',x.developpes)}})"
+```
+
+Résultat attendu :
+BFS       coût  238 développés 156
+DFS       coût  238 développés 8
+UCS       coût  119 développés 60
+Gloutonne coût  145 développés 8
+A*        coût  119 développés 8
+
+UCS et A* trouvent le même coût optimal ; A* développe beaucoup moins de nœuds.
