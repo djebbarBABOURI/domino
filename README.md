@@ -74,3 +74,13 @@ Résultat attendu :
 true false Infinity
 
 true false Infinity : la tuile 4-5 ne peut jamais s'accrocher à un bout 3.
+
+
+-On teste la recherche en largeur (BFS) pour vérifier qu'elle trouve une solution optimale et mesurer son coût, le nombre d'états développés et le nombre d'actions.
+
+```bash
+node -e "Promise.all([import('./domino/alea.js'),import('./domino/puzzle.js'),import('./domino/recherche.js')]).then(([{Alea},p,r])=>{const pb=new p.ProblemeChaine(p.genererMainSolvable(6,new Alea(1)));const x=r.bfs(pb);console.log(x.nom,'coût',x.cout,'développés',x.developpes,'actions',x.chemin.length)})"
+```
+
+Résultat attendu :
+BFS coût 94 développés 81 actions 6
