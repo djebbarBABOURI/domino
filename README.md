@@ -21,3 +21,12 @@ node -e "Promise.all([import('./domino/alea.js'),import('./domino/regles.js')]).
 
 Résultat attendu :
 [["J",[5,5],null]]
+
+- On teste la pose de la première tuile et la mise à jour du plateau ainsi que le changement de joueur.
+
+ ```bash 
+ node -e "Promise.all([import('./domino/alea.js'),import('./domino/regles.js')]).then(([{Alea},r])=>{let e=r.nouvellePartie(new Alea(1));e=r.jouer(e,r.actions(e)[0]);console.log(e.bouts,JSON.stringify(e.chaine),'joueur',e.joueur)})"
+```
+
+ Resultat attendu :
+[ 6, 6 ] [[6,6]] joueur 0

@@ -114,3 +114,45 @@ export function actions(etat) {
     if (c.length) return c;
     return etat.stock.length ? [["P", 0]] : [["X"]];
 }
+
+const masqueBouts = (bouts) => (1 << bouts[0]) | (1 << bouts[1]);
+
+export function jouer(etat, action) {
+    const j = etat.joueur;
+    const manque = etat.manque.slice();
+    if (action[0] === "X") {
+        manque[j] |= masqueBouts(etat.bouts);
+        return { ...etat, joueur: 1 - j, passes: etat.passes + 1, manque };
+    }
+    const mains = etat.mains.slice();
+    if (action[0] === "P") {
+        // le joueur garde la main : il pioche jusqu'à pouvoir jouer
+        const i = action[1];
+        mains[j] = [...mains[j], etat.stock[i]].sort(comparerTuiles);
+        manque[j] |= masqueBouts(etat.bouts);
+        return { ...etat, mains, stock: [...etat.stock.slice(0, i), ...etat.stock.slice(i + 1)], manque };
+    }
+    const [, t, cote] = action;
+    mains[j] = mains[j].filter((x) => !egales(x, t));
+    let { chaine, centre } = etat;
+    if (cote === null) {
+        chaine = [[t[0], t[1]]];
+    } else if (cote === "G") {
+        chaine = [[autreCote(t, etat.bouts[0]), etat.bouts[0]], ...chaine];
+        centre += 1;
+    } else {
+        chaine = [...chaine, [etat.bouts[1], autreCote(t, etat.bouts[1])]];
+    }
+    return {
+        mains,
+        stock: etat.stock,
+        bouts: poser(etat.bouts, t, cote),
+        joueur: 1 - j,
+        passes: 0,
+        jouees: etat.jouees | (1 << numero(t)),
+        manque: etat.manque,
+        chaine,
+        centre,
+        ouverture: etat.ouverture,
+    };
+}
