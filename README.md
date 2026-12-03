@@ -113,3 +113,31 @@ Gloutonne coût  145 développés 8
 A*        coût  119 développés 8
 
 UCS et A* trouvent le même coût optimal ; A* développe beaucoup moins de nœuds.
+
+
+
+## Deux problèmes
+
+**1. La chaîne (un joueur, information complète).** Avec une main de *n* tuiles, on veut
+les poser toutes en une chaîne. C'est un problème de recherche :
+
+| Élément | Définition |
+|---|---|
+| État | (tuiles restantes, bouts de la chaîne) |
+| Actions | poser une tuile à gauche ou à droite |
+| Coût d'une action | points qui restent en main après la pose (on pose les grosses tuiles tôt) |
+| But | main vide |
+
+Algorithmes : BFS, DFS, coût uniforme (UCS), gloutonne, A*.
+
+Heuristiques (`domino/heuristiques.js`) :
+- `h_relaxe` : on oublie que les tuiles doivent s'accrocher et on les pose par points
+  décroissants. C'est la meilleure solution du problème relâché, donc **admissible**
+  (et cohérente).
+- `h_faisable` : `h_relaxe`, mais infinie si une tuile ne peut plus se rattacher aux bouts
+  (impasse), ce qui élague l'état.
+
+**2. La partie à deux (information cachée).** Minimax puis élagage alpha-bêta avec une
+évaluation simple (écart de points et de tuiles). Comme la main de l'adversaire est
+inconnue, on la tire au hasard parmi les mains possibles (en tenant compte de ses passes),
+on lance alpha-bêta dans chaque « monde » et on additionne les scores.
