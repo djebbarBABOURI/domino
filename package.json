@@ -1,0 +1,11 @@
+{
+  "name": "domino-ia",
+  "version": "1.0.0",
+  "description": "Domino et recherche en IA (DFS, BFS, A*, Minimax) en JavaScript",
+  "type": "module",
+  "private": true,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test"
+  }
+}
