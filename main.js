@@ -1,12 +1,13 @@
 /** Point d'entrée : node main.js {puzzle,elagage,duel} [options] */
 import { parseArgs } from "node:util";
-import { INF, alphabeta, minimax } from "./domino/adversaire.js";
+import { INF, agentAleatoire, agentAlphaBeta, agentGlouton, alphabeta, minimax } from "./domino/adversaire.js";
 
 import { Alea } from "./domino/alea.js";
 import { hFaisable, hRelaxe } from "./domino/heuristiques.js";
 import { ProblemeChaine, genererMainSolvable } from "./domino/puzzle.js";
 import { astar, bfs, dfs, gloutonne, ucs } from "./domino/recherche.js";
 import { actions, jouer, nouvellePartie } from "./domino/regles.js";
+import { duel, intervalleWilson } from "./domino/tournoi.js";
 
 /** Nombre à d décimales, arrondi comme Python (moitié vers le pair sur les égalités exactes). */
 function fixe(x, d) {
@@ -78,6 +79,20 @@ function cmdElagage({ profondeur, positions, graine }) {
     );
 }
 
+function cmdDuel({ parties, profondeur, mondes, graine }) {
+    const rng = new Alea(graine);
+    const agents = {
+        aleatoire: agentAleatoire,
+        glouton: agentGlouton,
+        alphabeta: agentAlphaBeta(profondeur, mondes),
+    };
+    for (const [a, b] of [["glouton", "aleatoire"], ["alphabeta", "aleatoire"], ["alphabeta", "glouton"]]) {
+        const p = duel(agents[a], agents[b], parties, rng);
+        const [lo, hi] = intervalleWilson(p, parties);
+        console.log(`${a.padStart(10)} contre ${b.padEnd(10)}: ${fixe(p, 3)}  IC95 [${fixe(lo, 3)} ; ${fixe(hi, 3)}]`);
+    }
+}
+
 // ---------- ligne de commande ----------
 
 const COMMANDES = {
@@ -90,6 +105,11 @@ const COMMANDES = {
         aide: "minimax contre alpha-bêta",
         defauts: { profondeur: 5, positions: 20, graine: 1 },
         f: cmdElagage,
+    },
+    duel: {
+        aide: "tournoi entre agents",
+        defauts: { parties: 100, profondeur: 4, mondes: 4, graine: 1 },
+        f: cmdDuel,
     },
 };
 

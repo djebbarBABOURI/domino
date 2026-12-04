@@ -184,6 +184,17 @@ profondeur 5, 5 positions : mêmes valeurs
 minimax   :        140 nœuds en moyenne
 alpha-bêta:         51 nœuds en moyenne (63 % en moins)
 
+- On teste les performances des agents glouton et Alpha-Bêta face à un agent aléatoire et entre eux, sur 20 parties, avec un intervalle de confiance à 95 %.
+
+``` bash
+node main.js duel --parties 20 --profondeur 3 --mondes 2
+```
+
+Résultat attendu :
+glouton contre aleatoire : 0.350  IC95 [0.181 ; 0.567]
+ alphabeta contre aleatoire : 0.650  IC95 [0.433 ; 0.819]
+ alphabeta contre glouton   : 0.650  IC95 [0.433 ; 0.819]
+
 ## Deux problèmes
 
 **1. La chaîne (un joueur, information complète).** Avec une main de *n* tuiles, on veut
@@ -211,3 +222,11 @@ inconnue, on la tire au hasard parmi les mains possibles (en tenant compte de se
 on lance alpha-bêta dans chaque « monde » et on additionne les scores.
 
 
+## Utilisation en ligne de commande
+
+```bash
+node main.js puzzle --n 10 --essais 30     # compare les algos de recherche
+node main.js elagage --profondeur 8        # minimax contre alpha-bêta
+node main.js duel --parties 300 --profondeur 6 --mondes 6
+npm test                     # règles, recherche, parties, serveur WebSocket
+```

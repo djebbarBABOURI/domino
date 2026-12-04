@@ -10,6 +10,7 @@
   "scripts": {
     "test": "node --test",
     "puzzle": "node main.js puzzle",
-    "elagage": "node main.js elagage"
+    "elagage": "node main.js elagage",
+    "duel": "node main.js duel"
   }
 }
