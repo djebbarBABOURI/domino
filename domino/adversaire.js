@@ -4,7 +4,7 @@
  * possibles (voir regles.mondePossible), on cherche dans chaque « monde » avec
  * alpha-bêta, puis on additionne les scores de chaque coup.
  */
-import { actions, estFinal, gagnant, jouer, points, sommePoints } from "./regles.js";
+import { actions, estFinal, gagnant, jouer, mondePossible, points, sommePoints } from "./regles.js";
 
 export const INF = Infinity;
 
@@ -66,4 +66,24 @@ export function agentGlouton(etat) {
     if (meilleure === null || pointsAction(a) > pointsAction(meilleure)) meilleure = a;
   }
   return meilleure;
+}
+
+
+/** Agent alpha-bêta : cherche dans `mondes` mains adverses tirées au hasard. */
+export function agentAlphaBeta(profondeur = 4, mondes = 4) {
+  return (etat, rng) => {
+    const acts = actions(etat);
+    if (acts.length === 1) return acts[0];
+    const moi = etat.joueur;
+    const scores = new Array(acts.length).fill(0);
+    for (let m = 0; m < mondes; m++) {
+      const monde = mondePossible(etat, moi, rng);
+      acts.forEach((a, i) => {
+        scores[i] += alphabeta(jouer(monde, a), profondeur - 1, -INF, INF, moi, [0]);
+      });
+    }
+    let best = 0;
+    for (let i = 1; i < acts.length; i++) if (scores[i] > scores[best]) best = i;
+    return acts[best];
+  };
 }

@@ -177,3 +177,28 @@ export function pointsManche(etat) {
     if (etat.mains[g].length) return [g, Math.abs(a - b)];
     return [g, g === 0 ? b : a];
 }
+
+
+/** Détermination : génère une main adverse et une pioche compatibles avec les infos connues.
+ *
+ * Seule la taille de la main adverse est connue. Les tuiles liées à un passage
+ * ou une pioche sont moins probables (tirage pondéré sans remise).
+ */
+export function mondePossible(etat, moi, rng, penalite = 0.15) {
+    const adv = 1 - moi;
+    const inconnues = TOUTES.filter(
+        (t) => !(etat.jouees & (1 << numero(t))) && !etat.mains[moi].some((u) => egales(t, u)),
+    );
+    const cle = new Map();
+    for (const t of inconnues) {
+        const pese = ((1 << t[0]) | (1 << t[1])) & etat.manque[adv];
+        cle.set(t, rng.random() ** (1 / (pese ? penalite : 1.0)));
+    }
+    const ordre = inconnues.slice().sort((x, y) => cle.get(y) - cle.get(x));
+    const k = etat.mains[adv].length;
+    const mains = etat.mains.slice();
+    mains[adv] = ordre.slice(0, k).sort(comparerTuiles);
+    const reste = ordre.slice(k);
+    rng.shuffle(reste);
+    return { ...etat, mains, stock: reste };
+}

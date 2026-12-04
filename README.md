@@ -136,6 +136,14 @@ node -e "Promise.all([import('./domino/alea.js'),import('./domino/regles.js'),im
 Résultat attendu :
 gagnant : 1
 
+- On teste une partie complète entre un agent Alpha-Bêta et un agent aléatoire pour vérifier la prise de décision de l'IA et déterminer le gagnant.
+
+```bash
+node -e "Promise.all([import('./domino/alea.js'),import('./domino/regles.js'),import('./domino/adversaire.js')]).then(([{Alea},r,a])=>{const rng=new Alea(4);let e=r.nouvellePartie(rng);const ab=a.agentAlphaBeta(3,2),ag=[ab,a.agentAleatoire];while(r.estFinal(e)===false)e=r.jouer(e,ag[e.joueur](e,rng));console.log('gagnant :',r.gagnant(e))})"
+```
+
+Résultat attendu :
+gagnant : 0
 ## Deux problèmes
 
 **1. La chaîne (un joueur, information complète).** Avec une main de *n* tuiles, on veut
