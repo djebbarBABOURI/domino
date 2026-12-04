@@ -144,6 +144,17 @@ node -e "Promise.all([import('./domino/alea.js'),import('./domino/regles.js'),im
 
 Résultat attendu :
 gagnant : 0
+
+
+- On teste un tournoi de 40 parties entre l'agent glouton et l'agent aléatoire pour mesurer le taux de victoire du premier.
+
+```bash
+node -e "Promise.all([import('./domino/alea.js'),import('./domino/adversaire.js'),import('./domino/tournoi.js')]).then(([{Alea},a,t])=>{console.log(t.duel(a.agentGlouton,a.agentAleatoire,40,new Alea(1)))})"
+```
+
+Résultat attendu :
+0.45
+
 ## Deux problèmes
 
 **1. La chaîne (un joueur, information complète).** Avec une main de *n* tuiles, on veut
