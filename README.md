@@ -127,6 +127,14 @@ alpha-bêta -19 34 nœuds
 
 Même valeur, bien moins de nœuds visités.
 
+- On teste une partie complète entre un agent glouton et un agent aléatoire pour vérifier le déroulement du jeu et déterminer le gagnant.
+
+```bash
+node -e "Promise.all([import('./domino/alea.js'),import('./domino/regles.js'),import('./domino/adversaire.js')]).then(([{Alea},r,a])=>{const rng=new Alea(3);let e=r.nouvellePartie(rng);const ag=[a.agentGlouton,a.agentAleatoire];while(r.estFinal(e)===false)e=r.jouer(e,ag[e.joueur](e,rng));console.log('gagnant :',r.gagnant(e))})"
+```
+
+Résultat attendu :
+gagnant : 1
 
 ## Deux problèmes
 

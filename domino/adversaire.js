@@ -54,3 +54,16 @@ export function alphabeta(etat, prof, alpha, beta, moi, stats) {
   }
   return v;
 }
+
+// ---------- agents : fonction (etat, rng) -> action ----------
+
+export const agentAleatoire = (etat, rng) => rng.choice(actions(etat));
+
+/** Pose toujours la tuile qui a le plus de points. */
+export function agentGlouton(etat) {
+  let meilleure = null;
+  for (const a of actions(etat)) {
+    if (meilleure === null || pointsAction(a) > pointsAction(meilleure)) meilleure = a;
+  }
+  return meilleure;
+}
