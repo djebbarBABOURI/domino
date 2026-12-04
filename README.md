@@ -115,6 +115,18 @@ A*        coût  119 développés 8
 UCS et A* trouvent le même coût optimal ; A* développe beaucoup moins de nœuds.
 
 
+- On compare Minimax et Alpha-Bêta pour vérifier qu'ils donnent la même évaluation tout en mesurant la réduction du nombre de nœuds explorés grâce à l'élagage Alpha-Bêta.
+
+```bash
+node -e "Promise.all([import('./domino/alea.js'),import('./domino/regles.js'),import('./domino/adversaire.js')]).then(([{Alea},r,a])=>{let e=r.nouvellePartie(new Alea(1));e=r.jouer(e,r.actions(e)[0]);const x=[0],y=[0];console.log('minimax   ',a.minimax(e,5,e.joueur,x),x[0],'nœuds');console.log('alpha-bêta',a.alphabeta(e,5,-a.INF,a.INF,e.joueur,y),y[0],'nœuds')})"
+```
+
+Résultat attendu :
+minimax    -19 38 nœuds
+alpha-bêta -19 34 nœuds
+
+Même valeur, bien moins de nœuds visités.
+
 
 ## Deux problèmes
 
@@ -141,3 +153,5 @@ Heuristiques (`domino/heuristiques.js`) :
 évaluation simple (écart de points et de tuiles). Comme la main de l'adversaire est
 inconnue, on la tire au hasard parmi les mains possibles (en tenant compte de ses passes),
 on lance alpha-bêta dans chaque « monde » et on additionne les scores.
+
+
