@@ -18,3 +18,11 @@ export function duel(a, b, parties, rng) {
     }
     return score / parties;
 }
+
+
+/** Intervalle de confiance à 95 % d'une proportion. */
+export function intervalleWilson(p, n, z = 1.96) {
+    const centre = (p + (z * z) / (2 * n)) / (1 + (z * z) / n);
+    const demi = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / (1 + (z * z) / n);
+    return [centre - demi, centre + demi];
+}

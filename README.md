@@ -155,6 +155,35 @@ node -e "Promise.all([import('./domino/alea.js'),import('./domino/adversaire.js'
 Résultat attendu :
 0.45
 
+- On teste le calcul de l'intervalle de confiance de Wilson pour vérifier la fiabilité statistique d'un taux de victoire de 65 % sur 300 parties.
+
+```bash
+node -e "import('./domino/tournoi.js').then(t=>console.log(t.intervalleWilson(0.65,300).map(x=>x.toFixed(3))))"
+```
+
+Résultat attendu :
+[ '0.594', '0.702' ]
+
+
+- On compare les performances des algorithmes BFS, DFS et A\* sur 5 puzzles de 8 tuiles, en mesurant leur taux de résolution, le coût moyen, le nombre de nœuds développés et le temps d'exécution.
+
+```bash
+node main.js puzzle --n 8 --essais 5
+```
+
+Un tableau avec une ligne par algorithme (résolus, coût moyen, nœuds développés, millisecondes). BFS, DFS et A* ne sont pas du tout au même niveau en nœuds développés.
+
+- On teste l'efficacité de l'élagage Alpha-Bêta sur 5 positions à profondeur 5, en vérifiant qu'il conserve les mêmes résultats que Minimax tout en réduisant le nombre de nœuds explorés de 63 %.
+
+```bash
+node main.js elagage --profondeur 5 --positions 5
+```
+
+Résultat attendu :
+profondeur 5, 5 positions : mêmes valeurs
+minimax   :        140 nœuds en moyenne
+alpha-bêta:         51 nœuds en moyenne (63 % en moins)
+
 ## Deux problèmes
 
 **1. La chaîne (un joueur, information complète).** Avec une main de *n* tuiles, on veut

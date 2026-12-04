@@ -4,8 +4,12 @@
   "description": "Domino et recherche en IA (DFS, BFS, A*, Minimax) en JavaScript",
   "type": "module",
   "private": true,
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "puzzle": "node main.js puzzle",
+    "elagage": "node main.js elagage"
   }
 }
