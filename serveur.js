@@ -124,4 +124,60 @@ class Salle {
     erreur(j, msg) {
         envoyer(this.joueurs[j], { t: "erreur", msg });
     }
+
+    // ----- actions -----
+    appliquer(a) {
+        const e = this.partie.etat;
+        const nom = this.noms[e.joueur];
+        if (a[0] === "J") this.journal.push(`${nom} pose ${a[1][0]}|${a[1][1]}`);
+        else if (a[0] === "P") {
+            this.ids.splice(a[1], 1);
+            this.journal.push(`${nom} pioche`);
+        } else this.journal.push(`${nom} passe`);
+        this.partie.etat = jouer(e, a);
+        if (estFinal(this.partie.etat)) this.terminer();
+        this.diffuser();
+        this.lancerIA();
+    }
+
+    commande(j, m) {
+        const t = m.t;
+        const e = this.partie.etat;
+        if (t === "jouer" || t === "piocher" || t === "passer") {
+            if (this.phase !== "jeu" || e.joueur !== j) return this.erreur(j, "Ce n’est pas votre tour.");
+            let a;
+            if (t === "jouer") {
+                const tuile = Array.isArray(m.tuile) ? m.tuile : [];
+                const cote = m.cote ?? null;
+                a = coups(e).find((c) => egales(c[1], tuile) && c[2] === cote);
+                if (!a) return this.erreur(j, "Coup illégal.");
+            } else if (t === "piocher") {
+                const i = m.i;
+                if (coups(e).length || !Number.isInteger(i) || i < 0 || i >= e.stock.length) {
+                    return this.erreur(j, "Vous ne pouvez pas piocher maintenant.");
+                }
+                a = ["P", i];
+            } else {
+                const acts = actions(e);
+                if (!(acts.length === 1 && acts[0][0] === "X")) {
+                    return this.erreur(j, "Vous avez encore un coup ou une pioche.");
+                }
+                a = ["X"];
+            }
+            this.appliquer(a);
+        } else if (
+            (t === "suivante" || t === "revanche") &&
+            this.phase === (t === "suivante" ? "fin_manche" : "fin_match")
+        ) {
+            this.prets.add(j);
+            if (this.mode === "ia" || this.prets.size === 2) {
+                if (t === "revanche") this.partie.recommencer();
+                this.demarrerManche();
+                this.diffuser();
+                this.lancerIA();
+            } else {
+                this.diffuser();
+            }
+        }
+    }
 }
