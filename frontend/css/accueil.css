@@ -1,0 +1,44 @@
+/* Écran d'accueil */
+#lobby {
+    max-width: 640px;
+    margin: 6vh auto 0;
+    display: grid;
+    gap: 18px
+}
+
+.carte {
+    background: var(--panel);
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+    display: grid;
+    gap: 10px
+}
+
+.carte h2 {
+    margin: 0;
+    font-size: 20px
+}
+
+.carte p {
+    margin: 0;
+    opacity: .8;
+    font-size: 15px
+}
+
+.ligne {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap
+}
+
+.ligne>input {
+    flex: 1;
+    min-width: 120px
+}
+
+#code {
+    text-transform: uppercase;
+    letter-spacing: .2em;
+    max-width: 150px
+}
