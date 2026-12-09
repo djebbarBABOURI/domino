@@ -12,5 +12,8 @@
     "puzzle": "node main.js puzzle",
     "elagage": "node main.js elagage",
     "duel": "node main.js duel"
+  },
+  "dependencies": {
+    "ws": "^8.23.4"
   }
 }

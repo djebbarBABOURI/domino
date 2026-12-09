@@ -195,6 +195,16 @@ glouton contre aleatoire : 0.350  IC95 [0.181 ; 0.567]
  alphabeta contre aleatoire : 0.650  IC95 [0.433 ; 0.819]
  alphabeta contre glouton   : 0.650  IC95 [0.433 ; 0.819]
 
+
+- On vérifie que le module serveur s'importe correctement et qu'il exporte bien les éléments nécessaires à son fonctionnement.
+
+```bash
+node -e "import('./serveur.js').then(m=>console.log(Object.keys(m).join(', ')))"
+```
+
+Résultat attendu :
+PORT_HTTP, PORT_WS, handler, salles
+
 ## Deux problèmes
 
 **1. La chaîne (un joueur, information complète).** Avec une main de *n* tuiles, on veut

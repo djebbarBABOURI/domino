@@ -208,4 +208,82 @@ class Salle {
             this.iaEnCours = false;
         }
     }
+
+    depart(j) {
+        this.joueurs[j] = null;
+        if (this.mode === "ia" || !this.joueurs.some(Boolean)) {
+            this.fermee = true; // arrête la boucle de l'IA
+            salles.delete(this.code);
+        } else {
+            this.diffuser();
+        }
+    }
+}
+
+function envoyer(ws, objet) {
+    if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(objet));
+}
+
+function nouveauCode(rng) {
+    for (; ;) {
+        let code = "";
+        for (let i = 0; i < 4; i++) code += String.fromCharCode(65 + rng.randrange(26));
+        if (!salles.has(code)) return code;
+    }
+}
+const rngCodes = new Alea();
+
+const nomPropre = (m, defaut) => (String(m.nom || defaut).trim() || defaut).slice(0, 16);
+
+/** Gère une connexion WebSocket : les messages d'un client sont traités un par un. */
+export function handler(ws) {
+    let salle = null;
+    let j = null;
+
+    const traiter = (m) => {
+        const t = m.t;
+        if (t === "creer" && !salle) {
+            const mode = m.mode === "ia" ? "ia" : "ami";
+            const niveau = Object.hasOwn(NIVEAUX, m.niveau) ? m.niveau : "moyen";
+            salle = new Salle(nouveauCode(rngCodes), mode, niveau, 100);
+            j = 0;
+            salle.joueurs[0] = ws;
+            salle.noms[0] = nomPropre(m, "Joueur 1");
+            if (mode === "ia") {
+                salle.noms[1] = `IA (${niveau})`;
+                salle.demarrerManche();
+            }
+            salles.set(salle.code, salle);
+            salle.diffuser();
+            salle.lancerIA();
+        } else if (t === "rejoindre" && !salle) {
+            const s = salles.get(String(m.code ?? "").toUpperCase());
+            if (!s || s.mode !== "ami" || s.joueurs[1] !== null) {
+                envoyer(ws, { t: "erreur", msg: "Salle introuvable ou complète." });
+                return;
+            }
+            salle = s;
+            j = 1;
+            s.joueurs[1] = ws;
+            s.noms[1] = nomPropre(m, "Joueur 2");
+            s.demarrerManche();
+            s.diffuser();
+        } else if (salle) {
+            salle.commande(j, m);
+        }
+    };
+
+    ws.on("message", (brut) => {
+        let m;
+        try {
+            m = JSON.parse(brut.toString());
+        } catch {
+            return;
+        }
+        if (estObjet(m)) traiter(m);
+    });
+    ws.on("close", () => {
+        if (salle) salle.depart(j);
+    });
+    ws.on("error", () => { });
 }
