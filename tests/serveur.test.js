@@ -88,3 +88,30 @@ test("deux joueurs jusqu'à 100 points, sans voir la main adverse", async () => 
         wss.close();
     }
 });
+
+test("un coup illégal est refusé", async () => {
+    const [wss, url] = await demarrer();
+    const a = await connecter(url);
+    try {
+        a.envoyer({ t: "creer", mode: "ia", niveau: "facile", nom: "Ana" });
+        let v = await a.recevoir();
+        if (v.tour === 1) v = await a.recevoir(); // l'IA ouvre : on attend son coup
+        a.envoyer({ t: "jouer", tuile: [9, 9], cote: null });
+        assert.equal((await a.recevoir("erreur")).msg, "Coup illégal.");
+    } finally {
+        a.ws.close();
+        wss.close();
+    }
+});
+
+test("rejoindre une salle inconnue renvoie une erreur", async () => {
+    const [wss, url] = await demarrer();
+    const a = await connecter(url);
+    try {
+        a.envoyer({ t: "rejoindre", code: "ZZZZ", nom: "Ana" });
+        assert.equal((await a.recevoir("erreur")).msg, "Salle introuvable ou complète.");
+    } finally {
+        a.ws.close();
+        wss.close();
+    }
+});
