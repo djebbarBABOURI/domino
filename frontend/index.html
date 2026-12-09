@@ -1,29 +1,85 @@
 <!doctype html>
 <html lang="fr">
+
 <head>
-<meta charset="utf-8">
-<title>Domino : parties en ligne et contre l’IA</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/accueil.css">
+  <meta charset="utf-8">
+  <title>Domino : parties en ligne et contre l’IA</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/accueil.css">
+  <link rel="stylesheet" href="css/table.css">
+  <link rel="stylesheet" href="css/journal.css">
 </head>
+
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<linearGradient id="ivoire" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffef6"/><stop offset=".6" stop-color="#f4ecd0"/><stop offset="1" stop-color="#e3d6b0"/></linearGradient>
-<radialGradient id="pip" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#4b4a46"/><stop offset="1" stop-color="#0d0d0c"/></radialGradient>
-<radialGradient id="laiton" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f4dc8c"/><stop offset="1" stop-color="#8a5f12"/></radialGradient>
-<linearGradient id="ebene" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b3a37"/><stop offset=".5" stop-color="#1b1a18"/><stop offset="1" stop-color="#2d2b28"/></linearGradient>
-</defs></svg>
-<div class="app">
-<section id="lobby">
-  <h1>Domino</h1>
-  <div class="carte"><h2>Votre nom</h2><input id="nom" maxlength="16" placeholder="Joueur" autocomplete="nickname"></div>
-  <div class="carte"><h2>Contre l’ordinateur</h2><p>Alpha-bêta avec tirage de mains cachées. Le niveau fixe la profondeur de recherche.</p>
-    <div class="ligne"><select id="niv" aria-label="Niveau"><option value="facile">Facile</option><option value="moyen" selected>Moyen</option><option value="difficile">Difficile</option></select><button class="primary" id="b-ia">Jouer contre l’IA</button></div></div>
-  <div class="carte"><h2>Avec un ami</h2><p>Créez une salle et envoyez le lien, ou entrez le code reçu.</p>
-    <div class="ligne"><button class="primary" id="b-creer">Créer une salle</button><input id="code" maxlength="4" placeholder="CODE" aria-label="Code de la salle"><button id="b-join">Rejoindre</button></div></div>
-</section>
-</div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="ivoire" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#fffef6" />
+        <stop offset=".6" stop-color="#f4ecd0" />
+        <stop offset="1" stop-color="#e3d6b0" />
+      </linearGradient>
+      <radialGradient id="pip" cx=".35" cy=".3" r=".8">
+        <stop offset="0" stop-color="#4b4a46" />
+        <stop offset="1" stop-color="#0d0d0c" />
+      </radialGradient>
+      <radialGradient id="laiton" cx=".35" cy=".3" r=".8">
+        <stop offset="0" stop-color="#f4dc8c" />
+        <stop offset="1" stop-color="#8a5f12" />
+      </radialGradient>
+      <linearGradient id="ebene" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#3b3a37" />
+        <stop offset=".5" stop-color="#1b1a18" />
+        <stop offset="1" stop-color="#2d2b28" />
+      </linearGradient>
+    </defs>
+  </svg>
+  <div class="app">
+    <section id="lobby">
+      <h1>Domino</h1>
+      <div class="carte">
+        <h2>Votre nom</h2><input id="nom" maxlength="16" placeholder="Joueur" autocomplete="nickname">
+      </div>
+      <div class="carte">
+        <h2>Contre l’ordinateur</h2>
+        <p>Alpha-bêta avec tirage de mains cachées. Le niveau fixe la profondeur de recherche.</p>
+        <div class="ligne"><select id="niv" aria-label="Niveau">
+            <option value="facile">Facile</option>
+            <option value="moyen" selected>Moyen</option>
+            <option value="difficile">Difficile</option>
+          </select><button class="primary" id="b-ia">Jouer contre l’IA</button></div>
+      </div>
+      <div class="carte">
+        <h2>Avec un ami</h2>
+        <p>Créez une salle et envoyez le lien, ou entrez le code reçu.</p>
+        <div class="ligne"><button class="primary" id="b-creer">Créer une salle</button><input id="code" maxlength="4"
+            placeholder="CODE" aria-label="Code de la salle"><button id="b-join">Rejoindre</button></div>
+      </div>
+    </section>
+    <section id="jeu" hidden>
+      <div id="sc"></div>
+      <div class="bois">
+        <div class="feutre">
+          <div id="opp"></div>
+          <div id="pioche-zone">
+            <div id="pioche"></div>
+            <div id="info"></div>
+          </div>
+          <div id="bouts"></div>
+          <div id="chain" aria-label="Chaîne de dominos"></div>
+          <div id="msg" aria-live="polite"></div>
+          <div id="acts"></div>
+          <div id="hand"></div>
+        </div>
+      </div>
+      <details>
+        <summary>Journal de la manche</summary>
+        <ol id="log" reversed></ol>
+      </details>
+    </section>
+  </div>
 </body>
+
 </html>

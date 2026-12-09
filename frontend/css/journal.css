@@ -1,0 +1,19 @@
+/* Journal de la manche */
+details {
+    margin-top: 12px;
+    background: var(--panel);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 8px 14px
+}
+
+summary {
+    cursor: pointer;
+    font-weight: 600
+}
+
+ol {
+    margin: 8px 0 0;
+    padding-left: 22px;
+    font-size: 14px
+}
