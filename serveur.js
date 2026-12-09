@@ -180,4 +180,32 @@ class Salle {
             }
         }
     }
+
+
+    // ----- IA -----
+    lancerIA() {
+        if (this.mode === "ia" && this.phase === "jeu" && this.partie.etat.joueur === 1 && !this.iaEnCours) {
+            this.boucleIA().catch((err) => console.error("IA :", err));
+        }
+    }
+
+    choisirIA() {
+        const e = this.partie.etat;
+        const agent = NIVEAUX[this.niveau];
+        const a = agent === null ? this.rng.choice(actions(e)) : agent(e, this.rng);
+        return a[0] === "P" ? ["P", this.rng.randrange(e.stock.length)] : a; // elle pioche au hasard
+    }
+
+    async boucleIA() {
+        this.iaEnCours = true;
+        try {
+            while (!this.fermee && this.phase === "jeu" && this.partie.etat.joueur === 1 && this.joueurs[0]) {
+                await pause(PAUSE_IA_MS);
+                if (this.fermee) return;
+                this.appliquer(this.choisirIA());
+            }
+        } finally {
+            this.iaEnCours = false;
+        }
+    }
 }
