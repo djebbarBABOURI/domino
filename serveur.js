@@ -287,3 +287,74 @@ export function handler(ws) {
     });
     ws.on("error", () => { });
 }
+
+// ---------- fichiers statiques ----------
+
+const TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".ico": "image/x-icon",
+};
+
+function servirFichier(req, res) {
+    let chemin;
+    try {
+        chemin = decodeURIComponent(new URL(req.url, "http://x").pathname);
+    } catch {
+        res.writeHead(400).end("Requête invalide");
+        return;
+    }
+    if (chemin.endsWith("/")) chemin += "index.html";
+    const fichier = normalize(join(DOSSIER_FRONTEND, chemin));
+    if (!fichier.startsWith(DOSSIER_FRONTEND.endsWith(sep) ? DOSSIER_FRONTEND : DOSSIER_FRONTEND + sep)) {
+        res.writeHead(403).end("Interdit");
+        return;
+    }
+    let st;
+    try {
+        st = statSync(fichier);
+    } catch {
+        st = null;
+    }
+    if (!st || !st.isFile()) {
+        res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("Introuvable");
+        return;
+    }
+    res.writeHead(200, {
+        "Content-Type": TYPES[extname(fichier).toLowerCase()] || "application/octet-stream",
+        "Content-Length": st.size,
+    });
+    createReadStream(fichier).pipe(res);
+}
+
+export function lancerHttp(port = PORT_HTTP) {
+    const srv = createServer(servirFichier);
+    return new Promise((resolve) => srv.listen(port, () => resolve(srv)));
+}
+
+export function lancerWs(port = PORT_WS) {
+    const wss = new WebSocketServer({ port, host: "0.0.0.0" });
+    wss.on("connection", handler);
+    return new Promise((resolve) => wss.on("listening", () => resolve(wss)));
+}
+
+function adresseLocale() {
+    for (const liste of Object.values(networkInterfaces())) {
+        for (const i of liste ?? []) if (i.family === "IPv4" && !i.internal) return i.address;
+    }
+    return "localhost";
+}
+
+async function main() {
+    await lancerHttp();
+    await lancerWs();
+    console.log(
+        `Jeu sur http://localhost:${PORT_HTTP}  (amis sur le même réseau : http://${adresseLocale()}:${PORT_HTTP})`,
+    );
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

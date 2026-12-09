@@ -205,6 +205,16 @@ node -e "import('./serveur.js').then(m=>console.log(Object.keys(m).join(', ')))"
 Résultat attendu :
 PORT_HTTP, PORT_WS, handler, salles
 
+- On teste le serveur HTTP en vérifiant qu'il démarre correctement et qu'il bloque les tentatives d'accès à des fichiers en dehors du répertoire autorisé.
+
+```bash
+node -e "const {spawn}=require('child_process');const s=spawn('node',['serveur.js'],{stdio:'ignore'});setTimeout(async()=>{for(const p of ['/..%2fpackage.json','/']){try{const r=await fetch('http://localhost:8000'+p);console.log(r.status)}catch(e){console.log(e.message)}}s.kill()},1000)"
+```
+
+Résultat attendu :
+403
+404
+
 ## Deux problèmes
 
 **1. La chaîne (un joueur, information complète).** Avec une main de *n* tuiles, on veut
