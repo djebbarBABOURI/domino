@@ -1,0 +1,47 @@
+/* Tableau des scores et indicateur de manche */
+#sc {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 10px;
+    align-items: stretch;
+    margin-bottom: 10px
+}
+
+.pl {
+    position: relative;
+    overflow: hidden;
+    background: var(--panel);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px
+}
+
+.pl.actif {
+    border-color: var(--brass);
+    box-shadow: 0 0 0 2px var(--brass)
+}
+
+.pl .n {
+    font-size: 28px;
+    font-weight: 800
+}
+
+.pl i {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 5px;
+    background: var(--brass);
+    transition: width .6s
+}
+
+.man {
+    font-size: 13px;
+    opacity: .8;
+    text-align: right;
+    align-self: center
+}
