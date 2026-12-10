@@ -1,0 +1,58 @@
+/* Fenêtre de fin de manche / d'attente, mains révélées et message temporaire */
+.ov {
+    position: fixed;
+    inset: 0;
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    display: grid;
+    place-items: center;
+    text-align: center;
+    padding: 20px;
+    z-index: 5;
+    overflow: auto
+}
+
+.ov>div {
+    background: var(--panel);
+    border: 1.5px solid var(--line);
+    border-radius: 18px;
+    padding: 22px;
+    max-width: 520px;
+    display: grid;
+    gap: 12px;
+    justify-items: center
+}
+
+.ov h2 {
+    font-size: clamp(26px, 6vw, 38px);
+    margin: 0;
+    font-weight: 800;
+    letter-spacing: -.02em
+}
+
+.ov p {
+    margin: 0
+}
+
+.rev {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center
+}
+
+.rev .tile {
+    width: 30px;
+    height: 60px
+}
+
+#toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: var(--bg);
+    padding: 9px 16px;
+    border-radius: 10px;
+    z-index: 9
+}
