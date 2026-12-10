@@ -1,4 +1,4 @@
-# Domino et recherche en IA
+# Domino et recherche en IA (DFS, BFS, A*, Minimax)
 
 Mini-projet d'IA : j'ai appliqué les algorithmes de parcours et les heuristiques au jeu de domino.
 
@@ -250,3 +250,93 @@ node main.js elagage --profondeur 8        # minimax contre alpha-bêta
 node main.js duel --parties 300 --profondeur 6 --mondes 6
 npm test                     # règles, recherche, parties, serveur WebSocket
 ```
+
+## Jouer dans le navigateur
+
+```bash
+npm install
+npm start        # = node serveur.js, puis ouvrir http://localhost:8000
+```
+
+- **Contre l’IA** : trois niveaux (aléatoire, alpha-bêta profondeur 3, alpha-bêta profondeur 5) ;
+  l’IA tourne sur le serveur avec le même code que les expériences.
+- **Avec un ami** : « Créer une salle » donne un code à 4 lettres et un lien
+  (`?salle=ABCD`). L’ami l’ouvre, la partie démarre. Sur le même réseau Wi-Fi, il utilise
+  l’adresse IP affichée par le serveur ; sur Internet, il faut exposer les ports 8000 et 8765
+  (ou un tunnel).
+- Communication par **WebSocket** (port 8765) : le serveur applique toutes les règles et
+  n’envoie à chaque joueur que sa propre main. Il ne révèle ni la main adverse ni l’ordre de la
+  pioche, et refuse les coups illégaux.
+- **Règles** : 7 tuiles chacun et 14 dans la pioche, le plus gros double ouvre. Sans coup
+  possible, on **choisit soi-même la tuile à prendre** dans la pioche (tuiles retournées,
+  cliquables) jusqu’à pouvoir jouer ; pioche vide, on passe. Une manche gagnée rapporte les
+  points de la main de l’adversaire (en cas de blocage, l’écart de points). **La partie s’arrête
+  dès qu’un joueur atteint ou dépasse 100 points** (`domino/partie.js`).
+- Tuiles dessinées en SVG (ivoire, rivet en laiton, pastilles en creux, dos en ébène),
+  animation à l’arrivée d’une tuile piochée.
+
+
+  ## Organisation du code
+
+```
+main.js            ligne de commande (puzzle, elagage, duel)
+serveur.js         serveur HTTP (fichiers statiques) + WebSocket (salles, IA)
+domino/            moteur : regles, puzzle, heuristiques, recherche, adversaire, partie, tournoi, alea
+tests/             tests node:test
+frontend/
+  index.html       structure de la page et dégradés SVG
+  css/             base, accueil, scores, table, journal, overlay, responsive
+  js/              main (démarrage), reseau (WebSocket), etat (état partagé), lobby (accueil),
+                   rendu (orchestration), scores, table, overlay, tuiles (SVG), evenements (clics), utils
+```
+
+
+## Résultats
+
+Chaîne de 10 tuiles, 30 mains aléatoires solvables (`node main.js puzzle --n 10 --essais 30`) :
+
+| Algorithme | Coût moyen | Nœuds développés |
+|---|---|---|
+| BFS | 325,0 | 711 |
+| DFS | 325,0 | 13 |
+| DFS + élagage | 325,0 | 10 |
+| UCS | **199,7** | 403 |
+| Gloutonne | 219,7 | 10 |
+| A* (h relaxée) | **199,7** | 44 |
+| A* (h + impasses) | **199,7** | 34 |
+
+Alpha-bêta contre minimax (profondeur 8, 10 positions) : mêmes valeurs, 354 nœuds contre
+1324 en moyenne, soit 73 % en moins.
+
+Duels avec pioche (300 parties, places alternées, intervalle de Wilson à 95 %,
+`node main.js duel --parties 300 --profondeur 6 --mondes 6`) :
+
+| A | B | Victoires de A | IC95 % |
+|---|---|---|---|
+| glouton | aléatoire | 0,490 | [0,434 ; 0,546] |
+| alpha-bêta | aléatoire | 0,652 | [0,596 ; 0,703] |
+| alpha-bêta | glouton | 0,687 | [0,632 ; 0,737] |
+
+## Analyse
+
+- **DFS et BFS** trouvent une chaîne valide, mais pas la moins chère : tout état but est à la
+  même profondeur, donc rien ne les guide vers un bon coût. DFS est très rapide car il trouve
+  une solution presque sans retour arrière.
+- **UCS et A*** sont optimaux (même coût, vérifié par les tests). A* développe environ
+  9 fois moins de nœuds que UCS grâce à l'heuristique ; la détection d'impasses gagne encore
+  un peu.
+- **La gloutonne** est presque aussi rapide que DFS et meilleure qu'elle, mais pas optimale.
+- **Alpha-bêta** donne exactement la valeur de minimax en visitant beaucoup moins de nœuds
+  (les coups sont triés par points décroissants pour provoquer plus de coupures).
+- **Au jeu complet**, alpha-bêta bat nettement le hasard et le glouton (environ 69 % contre le
+  glouton). Le glouton, lui, n'est pas distinguable du hasard : poser la tuile la plus lourde
+  ne suffit pas, il faut anticiper les passes de l'adversaire.
+
+## Limites
+
+- Les parties en ligne ne gèrent pas la reconnexion : si un joueur quitte, la salle est perdue.
+- L’IA ne modélise pas la pioche dans sa recherche (elle prend la première tuile du monde tiré)
+  et pioche au hasard dans la vraie partie.
+- L’évaluation est écrite à la main, sans apprentissage.
+- Le tirage de mondes ne pondère pas les mains selon le comportement de l’adversaire (seulement
+  les valeurs sur lesquelles il a dû piocher ou passer).

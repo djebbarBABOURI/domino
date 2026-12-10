@@ -1,0 +1,39 @@
+@media(max-width:720px) {
+    .feutre {
+        grid-template-columns: 1fr
+    }
+
+    #opp,
+    #msg,
+    #acts,
+    #hand,
+    #chain,
+    #bouts {
+        grid-column: 1
+    }
+
+    #pioche-zone {
+        grid-row: auto;
+        order: 3
+    }
+
+    #pioche {
+        min-height: 150px
+    }
+
+    #sc {
+        grid-template-columns: 1fr 1fr
+    }
+
+    .man {
+        grid-column: 1/3;
+        text-align: center
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    * {
+        animation: none !important;
+        transition: none !important
+    }
+}
