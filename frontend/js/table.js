@@ -2,13 +2,17 @@
 import { etat } from "./etat.js";
 import { dos, tuile } from "./tuiles.js";
 import { $, esc } from "./utils.js";
+import { disposer } from "./serpent.js";
 
-/** Adapte la taille des tuiles */
+/** Adapte la taille des tuiles (variable CSS --u) à la largeur disponible ; renvoie --u en pixels. */
 function ajusterTaille() {
     const W = $("chain").clientWidth || $("jeu").clientWidth;
     $("jeu")
         .querySelector(".feutre")
         .style.setProperty("--u", Math.max(20, Math.min(40, Math.floor((W - 30) / 17))) + "px");
+    const u = Math.max(20, Math.min(40, Math.floor((W - 30) / 17)));
+    $("jeu").querySelector(".feutre").style.setProperty("--u", u + "px");
+    return u;
 }
 
 function rendreAdversaire(S, adv) {
@@ -18,11 +22,15 @@ function rendreAdversaire(S, adv) {
         (S.adv_connecte ? "" : " (déconnecté)");
 }
 
-function rendreChaine(S) {
+/** Chaîne en serpent : elle tourne au bord de la table au lieu d'être coupée à la ligne. */
+function rendreChaine(S, u) {
     $("bouts").textContent = S.bouts
         ? `Bouts : ${S.bouts[0]} à gauche, ${S.bouts[1]} à droite`
         : "Table vide : le plus gros double ouvre";
-    $("chain").innerHTML = S.chaine.map((t) => tuile(t[0], t[1], t[0] == t[1])).join("");
+    const cols = Math.floor(($("chain").clientWidth - 16) / u);
+    const { items, largeur, hauteur } = disposer(S.chaine, S.centre, cols);
+    const tuiles = items.map((t) => tuile(t.a, t.b, t.vertical, `left:${t.x * u}px;top:${t.y * u}px`)).join("");
+    $("chain").innerHTML = `<div class="serpent" style="width:${largeur * u}px;height:${hauteur * u}px">${tuiles}</div>`;
 }
 
 /** Main du joueur : les tuiles jouables se soulèvent, les nouvelles arrivent en animation. */
@@ -96,9 +104,9 @@ export function rendreTable() {
     const { S } = etat;
     const moi = S.moi,
         adv = 1 - moi;
-    ajusterTaille();
+    const u = ajusterTaille();
     rendreAdversaire(S, adv);
-    rendreChaine(S);
+    rendreChaine(S, u);
     const cp = S.coups || {},
         moiTour = S.phase == "jeu" && S.tour == moi;
     rendreMain(S, cp, moiTour);

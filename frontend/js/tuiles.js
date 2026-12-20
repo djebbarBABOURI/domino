@@ -11,8 +11,8 @@ const pips = (n, x, y) =>
         })
         .join("");
 
-/** Face d'une tuile a|b ; v = vrai pour une tuile verticale. */
-export function tuile(a, b, v) {
+/** Face d'une tuile a|b ; v = vrai pour une tuile verticale ; style = CSS en ligne (position). */
+export function tuile(a, b, v, style = "") {
     const w = v ? 100 : 200,
         h = v ? 200 : 100,
         pa = pips(a, 0, 0),
@@ -20,7 +20,7 @@ export function tuile(a, b, v) {
     const sep = v
         ? `<line x1="12" y1="100" x2="88" y2="100" stroke="#0004" stroke-width="3"/><line x1="12" y1="102" x2="88" y2="102" stroke="#fff9" stroke-width="2"/><circle cx="50" cy="100" r="6" fill="url(#laiton)"/>`
         : `<line x1="100" y1="12" x2="100" y2="88" stroke="#0004" stroke-width="3"/><line x1="102" y1="12" x2="102" y2="88" stroke="#fff9" stroke-width="2"/><circle cx="100" cy="50" r="6" fill="url(#laiton)"/>`;
-    return `<svg class="tile ${v ? "v" : "h"}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${a}-${b}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="15" fill="url(#ivoire)" stroke="#0003" stroke-width="2"/><rect x="6" y="6" width="${w - 12}" height="${h - 12}" rx="12" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>${pa}${pb}${sep}</svg>`;
+    return `<svg class="tile ${v ? "v" : "h"}" ${style ? ` style="${style}"` : ""} viewBox="0 0 ${w} ${h}" role="img" aria-label="${a}-${b}"><rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="15" fill="url(#ivoire)" stroke="#0003" stroke-width="2"/><rect x="6" y="6" width="${w - 12}" height="${h - 12}" rx="12" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="2"/>${pa}${pb}${sep}</svg>`;
 }
 
 /** Dos d'une tuile (adversaire et pioche). */

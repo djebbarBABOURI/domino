@@ -107,12 +107,18 @@
 #chain {
     grid-column: 2;
     display: flex;
-    flex-wrap: wrap;
-    gap: 3px;
-    align-content: center;
-    justify-content: center;
     align-items: center;
     padding: 8px
+}
+
+.serpent {
+    position: relative;
+    margin: 0 auto;
+    flex: none
+}
+
+.serpent .tile {
+    position: absolute
 }
 
 #bouts {
