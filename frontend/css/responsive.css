@@ -37,3 +37,13 @@
         transition: none !important
     }
 }
+
+@media(min-width:721px) {
+    #pioche {
+        margin-bottom: 64px
+    }
+}
+
+#aide button {
+    color: var(--ink)
+}
