@@ -14,6 +14,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { WebSocket, WebSocketServer } from "ws";
 
 import { agentAlphaBeta } from "./domino/adversaire.js";
+import { evaluerAide } from "./domino/aide.js";
 import { Alea } from "./domino/alea.js";
 import { Partie } from "./domino/partie.js";
 import { actions, coups, egales, estFinal, jouer } from "./domino/regles.js";
@@ -45,6 +46,9 @@ class Salle {
         this.resultat = null;
         this.iaEnCours = false;
         this.fermee = false;
+        this.aide = [false, false]; // aide[j] : le joueur j a demandé l'aide de l'IA (parties entre amis)
+        this.rngAide = new Alea(); // tirages de l'aide, séparés de ceux de la partie
+
     }
 
     // ----- manches -----
@@ -89,6 +93,8 @@ class Salle {
             manche: pa.manche,
             journal: this.journal.slice(-12),
             adv_connecte: this.mode === "ia" || this.joueurs[1 - j] !== null,
+            aide_dispo: this.mode === "ami",
+            aide_active: this.aide[j],
         };
         if (this.phase !== "attente" && e) {
             Object.assign(v, {
@@ -107,6 +113,8 @@ class Salle {
                 v.doit_piocher = !cp.length && e.stock.length > 0;
                 v.doit_passer = !cp.length && !e.stock.length;
             }
+            // chance de gagner et conseil, calculés avec ce que le joueur j sait (jamais la main adverse)
+            if (this.phase === "jeu" && this.aide[j]) v.aide = evaluerAide(e, j, this.rngAide);
         }
         if (this.resultat && (this.phase === "fin_manche" || this.phase === "fin_match")) {
             v.resultat = this.resultat;
@@ -143,6 +151,12 @@ class Salle {
     commande(j, m) {
         const t = m.t;
         const e = this.partie.etat;
+        if (t === "aide") {
+            if (this.mode !== "ami") return this.erreur(j, "L’aide de l’IA n’est disponible qu’entre amis.");
+            this.aide[j] = m.actif === true; // chaque joueur active ou coupe SON aide
+            envoyer(this.joueurs[j], this.vue(j));
+            return;
+        }
         if (t === "jouer" || t === "piocher" || t === "passer") {
             if (this.phase !== "jeu" || e.joueur !== j) return this.erreur(j, "Ce n’est pas votre tour.");
             let a;

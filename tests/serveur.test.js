@@ -6,7 +6,7 @@ import { WebSocket, WebSocketServer } from "ws";
 
 import { Alea } from "../domino/alea.js";
 import { handler } from "../serveur.js";
-
+import { evaluerAide } from "../domino/aide.js";
 /** Démarre un serveur WebSocket sur un port libre et renvoie [serveur, url]. */
 async function demarrer() {
     const wss = new WebSocketServer({ port: 0, host: "localhost" });
@@ -112,6 +112,54 @@ test("rejoindre une salle inconnue renvoie une erreur", async () => {
         assert.equal((await a.recevoir("erreur")).msg, "Salle introuvable ou complète.");
     } finally {
         a.ws.close();
+        wss.close();
+    }
+});
+
+
+test("aide de l'IA : chance de gagner propre à chaque joueur, refusée contre l'IA", async () => {
+    const rng = new Alea(2);
+    const [wss, url] = await demarrer();
+    const a = await connecter(url);
+    const b = await connecter(url);
+    const c = await connecter(url);
+    try {
+        a.envoyer({ t: "creer", mode: "ami", nom: "Ana" });
+        const va = await a.recevoir();
+        b.envoyer({ t: "rejoindre", code: va.code, nom: "Ben" });
+        let vues = [await a.recevoir(), await b.recevoir()];
+        assert.equal(vues[0].aide_dispo, true);
+        assert.ok(!("aide" in vues[0]) && !("aide" in vues[1]), "pas d'aide tant qu'on ne la demande pas");
+
+        // Ben demande l'aide : lui seul reçoit une nouvelle vue, avec la chance et le conseil
+        b.envoyer({ t: "aide", actif: true });
+        const vb = await b.recevoir();
+        assert.equal(vb.aide_active, true);
+        assert.ok(vb.aide.chance >= 0 && vb.aide.chance <= 1);
+        if (vb.tour === 1) assert.ok(vb.aide.conseil, "un conseil quand c'est son tour");
+
+        // un coup est joué : l'aide de Ben est recalculée, Ana n'en a toujours pas
+        const j = vb.tour;
+        [a, b][j].envoyer(coupAuHasard(j === 1 ? vb : vues[0], rng));
+        vues = [await a.recevoir(), await b.recevoir()];
+        assert.ok("aide" in vues[1] && !("aide" in vues[0]));
+
+        // Ben coupe son aide
+        b.envoyer({ t: "aide", actif: false });
+        const vb2 = await b.recevoir();
+        assert.ok(!("aide" in vb2));
+        assert.equal(vb2.aide_active, false);
+
+        // contre l'IA : refusée
+        c.envoyer({ t: "creer", mode: "ia", niveau: "facile", nom: "Cat" });
+        const vc = await c.recevoir();
+        assert.equal(vc.aide_dispo, false);
+        c.envoyer({ t: "aide", actif: true });
+        assert.equal((await c.recevoir("erreur")).msg, "L’aide de l’IA n’est disponible qu’entre amis.");
+    } finally {
+        a.ws.close();
+        b.ws.close();
+        c.ws.close();
         wss.close();
     }
 });

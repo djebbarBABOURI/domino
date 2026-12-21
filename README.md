@@ -275,13 +275,19 @@ npm start        # = node serveur.js, puis ouvrir http://localhost:8000
 - Tuiles dessinées en SVG (ivoire, rivet en laiton, pastilles en creux, dos en ébène),
   animation à l’arrivée d’une tuile piochée.
 
+- **Aide de l’IA (parties entre amis)** : chaque joueur peut cliquer sur « Demander l’aide de l’IA ».
+  Il voit alors sa **chance de gagner la manche**, recalculée à chaque coup (aussi pendant le tour de
+  l’adversaire), et le coup conseillé, surligné dans sa main. Chacun active ou coupe sa propre aide.
+  Le serveur n’utilise que ce que le joueur sait : il tire des mains adverses possibles, joue chacune
+  jusqu’au bout avec l’agent glouton (Monte-Carlo, 150 tirages) et compte les manches gagnées
+  (`domino/aide.js`).
 
   ## Organisation du code
 
 ```
 main.js            ligne de commande (puzzle, elagage, duel)
 serveur.js         serveur HTTP (fichiers statiques) + WebSocket (salles, IA)
-domino/            moteur : regles, puzzle, heuristiques, recherche, adversaire, partie, tournoi, alea
+domino/            moteur : regles, puzzle, heuristiques, recherche, adversaire, partie, tournoi, alea, aide
 tests/             tests node:test
 frontend/
   index.html       structure de la page et dégradés SVG
@@ -340,3 +346,5 @@ Duels avec pioche (300 parties, places alternées, intervalle de Wilson à 95 %,
 - L’évaluation est écrite à la main, sans apprentissage.
 - Le tirage de mondes ne pondère pas les mains selon le comportement de l’adversaire (seulement
   les valeurs sur lesquelles il a dû piocher ou passer).
+- La chance de gagner de l’aide est une estimation : les parties simulées sont jouées au glouton, qui
+  joue moins bien qu’un humain, et 150 tirages donnent une précision d’environ ± 4 points.

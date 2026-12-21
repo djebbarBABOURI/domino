@@ -30,5 +30,10 @@ export function initEvenements() {
         const b = e.target.closest("button[data-i]");
         if (b && !b.disabled) envoyer({ t: "piocher", i: +b.dataset.i });
     };
+    // aide de l'IA : afficher ou masquer la chance de gagner et le conseil
+    $("aide").onclick = (e) => {
+        const b = e.target.closest("button[data-aide]");
+        if (b) envoyer({ t: "aide", actif: b.dataset.aide == "1" });
+    };
     addEventListener("resize", () => etat.S && etat.S.phase != "attente" && rendre());
 }

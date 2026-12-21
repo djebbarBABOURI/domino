@@ -36,12 +36,13 @@ function rendreChaine(S, u) {
 /** Main du joueur : les tuiles jouables se soulèvent, les nouvelles arrivent en animation. */
 function rendreMain(S, cp, moiTour) {
     const k = (t) => t.join("-"),
-        nouv = new Set(S.main.map(k));
+        nouv = new Set(S.main.map(k)),
+        conseil = moiTour && S.aide && S.aide.conseil && S.aide.conseil.t == "J" ? k(S.aide.conseil.tuile) : null;
     $("hand").innerHTML = S.main
         .map((t) => {
             const c = k(t),
                 ok = moiTour && cp[c];
-            return `<button data-k="${c}" class="${ok ? "ok" : ""}${etat.sel == c ? " sel" : ""}${etat.vus.size && !etat.vus.has(c) ? " new" : ""}"${ok ? "" : " disabled"} aria-label="tuile ${t[0]}-${t[1]}">${tuile(t[0], t[1], true)}</button>`;
+            return `<button data-k="${c}" class="${ok ? "ok" : ""}${etat.sel == c ? " sel" : ""}${etat.sel == c ? " sel" : ""}${conseil == c ? " conseil" : ""}${etat.vus.size && !etat.vus.has(c) ? " new" : ""}"${ok ? "" : " disabled"} aria-label="tuile ${t[0]}-${t[1]}">${tuile(t[0], t[1], true)}</button>`;
         })
         .join("");
     etat.vus = nouv;
@@ -84,11 +85,37 @@ function rendreActions(S, cp, moiTour) {
         b = c
             .map(
                 (s) =>
-                    `<button class="primary" data-s="${s}">Poser à ${s == "G" ? "gauche (" + S.bouts[0] + ")" : "droite (" + S.bouts[1] + ")"}</button>`,
+                    `<button class="primary${S.aide && S.aide.conseil && S.aide.conseil.cote == s ? " conseil" : ""}" data-s="${s}">Poser à ${s == "G" ? "gauche (" + S.bouts[0] + ")" : "droite (" + S.bouts[1] + ")"}</button>`,
             )
             .join("");
     } else if (moiTour && S.doit_passer) b = `<button class="primary" data-p="1">Passer mon tour</button>`;
     $("acts").innerHTML = b;
+}
+
+/** Aide de l'IA (parties entre amis) : bouton, chance de gagner la manche et conseil. */
+function rendreAide(S, moiTour) {
+    const z = $("aide");
+    z.hidden = !S.aide_dispo || S.phase != "jeu";
+    if (z.hidden) return;
+    if (!S.aide_active || !S.aide) {
+        z.innerHTML = `<button data-aide="1">Demander l’aide de l’IA</button>`;
+        return;
+    }
+    const pct = Math.round(S.aide.chance * 100),
+        c = S.aide.conseil;
+    const conseil =
+        !moiTour || !c
+            ? ""
+            : c.t == "J"
+                ? `Conseil : posez le ${c.tuile[0]}|${c.tuile[1]}${c.cote ? " à " + (c.cote == "G" ? "gauche" : "droite") : ""}.`
+                : c.t == "P"
+                    ? "Conseil : piochez."
+                    : "Conseil : passez votre tour.";
+    z.innerHTML =
+        `<b>Aide de l’IA</b><span>Chance de gagner la manche : ${pct} %</span>` +
+        `<div class="chance"><i style="width:${pct}%"></i></div>` +
+        (conseil ? `<span>${conseil}</span>` : "") +
+        `<button data-aide="0">Masquer l’aide</button>`;
 }
 
 function rendreJournal(S) {
@@ -113,5 +140,6 @@ export function rendreTable() {
     rendrePioche(S, moiTour);
     rendreMessage(S, adv, moiTour);
     rendreActions(S, cp, moiTour);
+    rendreAide(S, moiTour);
     rendreJournal(S);
 }

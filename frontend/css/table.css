@@ -215,3 +215,44 @@
         opacity: 0
     }
 }
+
+#aide {
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+    background: #0003;
+    border-radius: 12px;
+    padding: 8px
+}
+
+#aide b {
+    font-size: 15px
+}
+
+#aide button {
+    font-size: 13px;
+    padding: 6px 10px
+}
+
+.chance {
+    height: 10px;
+    border-radius: 6px;
+    background: #0006;
+    overflow: hidden
+}
+
+.chance i {
+    display: block;
+    height: 100%;
+    background: #ffd76a;
+    transition: width .5s
+}
+
+#hand button.conseil .tile {
+    filter: drop-shadow(0 0 8px #7ad0ff)
+}
+
+#acts button.conseil {
+    outline: 3px solid #7ad0ff;
+    outline-offset: 2px
+}
