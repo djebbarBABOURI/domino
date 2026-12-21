@@ -7,6 +7,7 @@ const URL_WS =
     (location.port == "8000"
         ? `ws://${location.hostname}:8765` // en local : node serveur.js
         : `${location.protocol == "https:" ? "wss" : "ws"}://${location.host}/api/ws`); // Vercel
+
 let ws;
 let apresEtat = () => { };
 
@@ -15,7 +16,9 @@ export const surEtat = (f) => (apresEtat = f);
 
 export const envoyer = (o) => ws && ws.readyState == 1 && ws.send(JSON.stringify(o));
 
-/** Ouvre la connexion et envoie `premier` (créer ou rejoindre une salle) dès qu'elle est prête */
+let session = null; // { code, jeton } : envoyé par Vercel pour reprendre la partie
+
+/** Ouvre la connexion et envoie `premier` (créer, rejoindre ou reprendre) dès qu'elle est prête */
 export function connecter(premier) {
     ws = new WebSocket(URL_WS);
     ws.onopen = () => envoyer(premier);
@@ -25,10 +28,13 @@ export function connecter(premier) {
             etat.S = m;
             etat.sel = null;
             apresEtat();
-        } else if (m.t == "erreur") toast(m.msg);
+        } else if (m.t == "session") session = m;
+        else if (m.t == "erreur") toast(m.msg);
     };
-    ws.onerror = () => toast("Serveur injoignable : lancez node serveur.js");
+    ws.onerror = () => session || toast("Serveur injoignable");
     ws.onclose = () => {
-        if (etat.S) toast("Connexion perdue");
+        // Vercel coupe la connexion au bout de 5 minutes : on reprend la même partie
+        if (session) setTimeout(() => connecter({ t: "reprendre", code: session.code, jeton: session.jeton }), 1000);
+        else if (etat.S) toast("Connexion perdue");
     };
 }

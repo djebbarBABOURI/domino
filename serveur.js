@@ -30,7 +30,7 @@ export const salles = new Map();
 const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const estObjet = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 
-class Salle {
+export class Salle {
     constructor(code, mode, niveau, cible) {
         this.code = code;
         this.mode = mode;
