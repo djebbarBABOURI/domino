@@ -4,8 +4,9 @@ import { toast } from "./utils.js";
 
 const URL_WS =
     new URLSearchParams(location.search).get("ws") ||
-    `${location.protocol == "https:" ? "wss" : "ws"}://${location.hostname}:8765`;
-
+    (location.port == "8000"
+        ? `ws://${location.hostname}:8765` // en local : node serveur.js
+        : `${location.protocol == "https:" ? "wss" : "ws"}://${location.host}/api/ws`); // Vercel
 let ws;
 let apresEtat = () => { };
 
